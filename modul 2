@@ -1,0 +1,170 @@
+# =========================================
+# PENYELESAIAN PERSAMAAN NONLINEAR
+# f(x) = x^3 + x^2 - 3x - 3
+# Metode: Bisection, Newton-Raphson, Secant
+# =========================================
+
+# Import library
+import numpy as np
+import matplotlib.pyplot as plt
+from time import perf_counter as pc
+
+# =========================================
+# DEFINISI FUNGSI
+# =========================================
+def f(x):
+    return x**3 + x**2 - 3*x - 3
+
+
+# =========================================
+# METODE BISECTION
+# =========================================
+def bisection(a, b, tol=1e-6, max_iter=100):
+    fa, fb = f(a), f(b)
+    if fa * fb > 0:
+        raise ValueError("f(a) dan f(b) harus berlawanan tanda")
+
+    history = []
+    start = pc()
+
+    for i in range(1, max_iter + 1):
+        c = (a + b) / 2
+        fc = f(c)
+        history.append((i, a, b, c, fc))
+
+        print(f"Iter {i:2d}: a={a:.6f}, b={b:.6f}, c={c:.6f}, f(c)={fc:.6e}")
+
+        if abs(fc) < tol or (b - a)/2 < tol:
+            end = pc()
+            print("\nAkar ditemukan dengan Bisection")
+            print(f"x = {c:.8f}")
+            print(f"Iterasi = {i}, Waktu = {end-start:.6f} s")
+            return c, history
+
+        if fa * fc < 0:
+            b = c
+            fb = fc
+        else:
+            a = c
+            fa = fc
+
+    print("Metode tidak konvergen")
+    return None, history
+
+
+# Jalankan Bisection
+akar_bis, hist = bisection(1, 2)
+
+# Plot Bisection
+x_vals = np.linspace(-2, 4, 400)
+plt.figure(figsize=(9, 6))
+plt.plot(x_vals, f(x_vals), 'k', label='f(x)')
+plt.axhline(0, color='gray', linestyle='--')
+
+midpoints = [h[3] for h in hist]
+plt.scatter(midpoints, [f(x) for x in midpoints],
+            color='purple', label='Bisection')
+plt.title('Metode Bisection')
+plt.xlabel('x')
+plt.ylabel('f(x)')
+plt.legend()
+plt.grid()
+plt.show()
+
+
+# =========================================
+# METODE NEWTON-RAPHSON
+# =========================================
+def f_prime(x):
+    return 3*x**2 + 2*x - 3
+
+def newton_raphson(x0, tol=1e-6, max_iter=100):
+    nilai_x = []
+
+    print("Iterasi\t   x\t\tf(x)")
+    for i in range(max_iter):
+        fx = f(x0)
+        fpx = f_prime(x0)
+
+        if fpx == 0:
+            print("Turunan nol, metode berhenti")
+            return None, nilai_x
+
+        print(f"{i+1}\t{x0:.6f}\t{fx:.6f}")
+        x1 = x0 - fx / fpx
+        nilai_x.append(x1)
+
+        if abs(x1 - x0) < tol:
+            print("\nAkar ditemukan dengan Newton-Raphson")
+            print("x =", x1)
+            return x1, nilai_x
+
+        x0 = x1
+
+    print("Metode tidak konvergen")
+    return None, nilai_x
+
+
+# Jalankan Newton-Raphson
+akar_newton, nilai_newton = newton_raphson(3)
+
+# Plot Newton-Raphson
+plt.figure(figsize=(8, 5))
+plt.plot(x_vals, f(x_vals), 'k', label='f(x)')
+plt.axhline(0, color='gray', linestyle='--')
+plt.scatter(nilai_newton, [f(x) for x in nilai_newton],
+            color='blue', label='Newton-Raphson')
+plt.title('Metode Newton-Raphson')
+plt.xlabel('x')
+plt.ylabel('f(x)')
+plt.legend()
+plt.grid()
+plt.show()
+
+
+# =========================================
+# METODE SECANT
+# =========================================
+def secant(x0, x1, tol=1e-6, max_iter=100):
+    nilai_x = []
+    print("Iterasi\t x0\t\tx1\t\tx2\t\tf(x2)")
+
+    for i in range(max_iter):
+        f0, f1 = f(x0), f(x1)
+
+        if f1 - f0 == 0:
+            print("Pembagian nol terjadi")
+            return None, nilai_x
+
+        x2 = x1 - f1 * (x1 - x0) / (f1 - f0)
+        f2 = f(x2)
+
+        print(f"{i+1}\t{x0:.6f}\t{x1:.6f}\t{x2:.6f}\t{f2:.6f}")
+        nilai_x.append(x2)
+
+        if abs(f2) < tol:
+            print("\nAkar ditemukan dengan Secant")
+            print("x =", x2)
+            return x2, nilai_x
+
+        x0, x1 = x1, x2
+
+    print("Metode tidak konvergen")
+    return None, nilai_x
+
+
+# Jalankan Secant
+akar_secant, nilai_secant = secant(2, 3)
+
+# Plot Secant
+plt.figure(figsize=(9, 6))
+plt.plot(x_vals, f(x_vals), 'k', label='f(x)')
+plt.axhline(0, color='gray', linestyle='--')
+plt.scatter(nilai_secant, [f(x) for x in nilai_secant],
+            color='green', label='Secant')
+plt.title('Metode Secant')
+plt.xlabel('x')
+plt.ylabel('f(x)')
+plt.legend()
+plt.grid()
+plt.show()
